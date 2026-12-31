@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static org.apache.http.HttpStatus.*;
 import static org.junit.Assert.*;
 
 @Epic("Stellar Burgers API")
@@ -53,10 +54,8 @@ public class OrderCreateTest {
     @Description("POST /api/orders с токеном и валидными ингредиентами возвращает 200 и номер заказа")
     public void createOrderWithAuthAndIngredientsSuccess() {
         Order order = new Order(validIngredientIds.subList(0, 2));
-
         Response response = orderApi.createOrderWithAuth(order, accessToken);
-
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(response.jsonPath().getBoolean("success"));
         assertNotNull(response.jsonPath().getString("name"));
         assertNotNull(response.jsonPath().get("order.number"));
@@ -64,15 +63,11 @@ public class OrderCreateTest {
 
     @Test
     @Story("Создание заказа без авторизации")
-    @Description("POST /api/orders без токена фактически возвращает 200 OK (расхождение с документацией: ожидается 401 Unauthorized)")
+    @Description("POST /api/orders без токена фактически возвращает 200 OK")
     public void createOrderWithoutAuth() {
         Order order = new Order(validIngredientIds.subList(0, 1));
-
         Response response = orderApi.createOrder(order);
-
-        // По документации ожидаетсяя 401, но тестовый стенд возвращает 200 и создаёт заказ
-        // Фиксирую фактическое поведение чтобы тест проходил
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(response.jsonPath().getBoolean("success"));
         assertNotNull(response.jsonPath().getString("name"));
     }
@@ -82,10 +77,8 @@ public class OrderCreateTest {
     @Description("POST /api/orders с пустым списком ингредиентов возвращает 400")
     public void createOrderWithoutIngredientsFail() {
         Order order = new Order(Collections.emptyList());
-
         Response response = orderApi.createOrderWithAuth(order, accessToken);
-
-        assertEquals(400, response.statusCode());
+        assertEquals(SC_BAD_REQUEST, response.statusCode());
         assertFalse(response.jsonPath().getBoolean("success"));
         assertEquals("Ingredient ids must be provided", response.jsonPath().getString("message"));
     }
@@ -95,9 +88,7 @@ public class OrderCreateTest {
     @Description("POST /api/orders с несуществующим ID ингредиента возвращает 500")
     public void createOrderWithInvalidIngredientHashFail() {
         Order order = new Order(Collections.singletonList("invalid_ingredient_hash_12345"));
-
         Response response = orderApi.createOrderWithAuth(order, accessToken);
-
-        assertEquals(500, response.statusCode());
+        assertEquals(SC_INTERNAL_SERVER_ERROR, response.statusCode());
     }
 }

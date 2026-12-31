@@ -13,6 +13,7 @@ import stellarburgers.models.User;
 
 import java.util.UUID;
 
+import static org.apache.http.HttpStatus.*;
 import static org.junit.Assert.*;
 
 @Epic("Stellar Burgers API")
@@ -48,7 +49,7 @@ public class UserRegistrationTest {
 
         Response response = userApi.createUser(createdUser);
 
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(response.jsonPath().getBoolean("success"));
         assertEquals(createdUser.getEmail(), response.jsonPath().getString("user.email"));
         assertEquals(createdUser.getName(), response.jsonPath().getString("user.name"));
@@ -68,7 +69,7 @@ public class UserRegistrationTest {
 
         Response secondResponse = userApi.createUser(createdUser);
 
-        assertEquals(403, secondResponse.statusCode());
+        assertEquals(SC_FORBIDDEN, secondResponse.statusCode());
         assertFalse(secondResponse.jsonPath().getBoolean("success"));
         assertEquals("User already exists", secondResponse.jsonPath().getString("message"));
     }

@@ -13,6 +13,7 @@ import stellarburgers.models.User;
 
 import java.util.UUID;
 
+import static org.apache.http.HttpStatus.*;
 import static org.junit.Assert.*;
 
 @Epic("Stellar Burgers API")
@@ -44,8 +45,7 @@ public class UserLoginTest {
     @Description("POST /api/auth/login возвращает 200, success=true, токены и данные пользователя")
     public void loginExistingUserSuccess() {
         Response response = userApi.loginUser(user);
-
-        assertEquals(200, response.statusCode());
+        assertEquals(SC_OK, response.statusCode());
         assertTrue(response.jsonPath().getBoolean("success"));
         assertEquals(user.getEmail(), response.jsonPath().getString("user.email"));
         assertEquals(user.getName(), response.jsonPath().getString("user.name"));
@@ -56,14 +56,23 @@ public class UserLoginTest {
     }
 
     @Test
-    @Story("Вход с неверным логином и паролем")
-    @Description("POST /api/auth/login с неверными данными возвращает 401 и сообщение об ошибке")
-    public void loginWithWrongCredentialsFail() {
-        User wrongUser = new User(user.getEmail(), "wrong_password", user.getName());
+    @Story("Вход с неверным логином")
+    @Description("POST /api/auth/login с неверным email возвращает 401")
+    public void loginWithWrongEmailFail() {
+        User wrongEmailUser = new User("wrong_" + user.getEmail(), user.getPassword(), user.getName());
+        Response response = userApi.loginUser(wrongEmailUser);
+        assertEquals(SC_UNAUTHORIZED, response.statusCode());
+        assertFalse(response.jsonPath().getBoolean("success"));
+        assertEquals("email or password are incorrect", response.jsonPath().getString("message"));
+    }
 
-        Response response = userApi.loginUser(wrongUser);
-
-        assertEquals(401, response.statusCode());
+    @Test
+    @Story("Вход с неверным паролем")
+    @Description("POST /api/auth/login с неверным паролем возвращает 401")
+    public void loginWithWrongPasswordFail() {
+        User wrongPasswordUser = new User(user.getEmail(), "wrong_password", user.getName());
+        Response response = userApi.loginUser(wrongPasswordUser);
+        assertEquals(SC_UNAUTHORIZED, response.statusCode());
         assertFalse(response.jsonPath().getBoolean("success"));
         assertEquals("email or password are incorrect", response.jsonPath().getString("message"));
     }

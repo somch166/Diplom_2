@@ -14,6 +14,7 @@ import stellarburgers.models.User;
 import java.util.Arrays;
 import java.util.Collection;
 
+import static org.apache.http.HttpStatus.*;
 import static org.junit.Assert.*;
 
 @Epic("Stellar Burgers API")
@@ -49,7 +50,7 @@ public class UserMissingFieldTest {
 
         Response response = userApi.createUser(user);
 
-        assertEquals(403, response.statusCode());
+        assertEquals(SC_FORBIDDEN, response.statusCode());
         assertFalse(response.jsonPath().getBoolean("success"));
         assertEquals("Email, password and name are required fields",
                 response.jsonPath().getString("message"));
