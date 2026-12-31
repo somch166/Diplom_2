@@ -1,0 +1,28 @@
+<div>POST to https://qa-stellarburgers.education-services.ru/api/auth/login</div>
+
+<h4>Body</h4>
+<div>
+    <pre class="preformated-text">
+{
+    &quot;email&quot;: &quot;login_9fa6e0cd-5579-4026-945e-b5d31ec39523@yandex.ru&quot;,
+    &quot;password&quot;: &quot;wrong_password&quot;,
+    &quot;name&quot;: &quot;Login_9fa6e0cd-5579-4026-945e-b5d31ec39523&quot;
+}    </pre>
+</div>
+
+<h4>Headers</h4>
+<div>
+        <div>Accept: */*</div>
+        <div>Content-Type: application/json</div>
+</div>
+
+
+
+<h4>Curl</h4>
+<div>
+curl -v -X POST &#39;https://qa-stellarburgers.education-services.ru/api/auth/login&#39; -H &#39;Accept: */*&#39; -H &#39;Content-Type: application/json&#39; -d &#39;{
+    &quot;email&quot;: &quot;login_9fa6e0cd-5579-4026-945e-b5d31ec39523@yandex.ru&quot;,
+    &quot;password&quot;: &quot;wrong_password&quot;,
+    &quot;name&quot;: &quot;Login_9fa6e0cd-5579-4026-945e-b5d31ec39523&quot;
+}&#39;
+</div>
